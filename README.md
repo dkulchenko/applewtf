@@ -15,6 +15,8 @@ Accessibility, and nothing goes in `/Applications`.
 You only need the Xcode Command Line Tools (`xcode-select --install`).
 
 ```sh
+git clone https://github.com/dkulchenko/applewtf.git
+cd applewtf
 make install
 ```
 
@@ -90,5 +92,6 @@ would wake the agent constantly. It wakes for:
 - This relies on private, undocumented macOS internals, so a macOS update can break it.
 - Grants survived both rebuilds and agent restarts in testing. If one ever stops working
   (`make status` shows it missing), run `make install` again to re-grant it.
-- Without Accessibility permission applewtf can't *see* the menu bar, so it re-applies the
-  setting at the moments the icon tends to come back rather than checking for it.
+- Without Accessibility permission applewtf can't see *which* menu bar icons are showing, only
+  MenuBarAgent's count of them. So it only watches at the moments the icon tends to come back,
+  and a brief flash is still possible at unlock.
