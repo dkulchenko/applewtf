@@ -53,15 +53,20 @@ libAccessibility's private `_AXAPIUsageSetLiveActivityHiddenForClient`. That fun
 group-container preferences. That's a `PropertyListEncoder`-encoded Swift dictionary, stored
 as a flat `[key, value, ...]` array. applewtf sets the entry for
 `com.apple.accessibility.AXVisualSupportAgent` to `isAllowed: false` and preserves every other
-entry. MenuBarAgent acts on *changes* to that value, so when the icon may already be on
-screen (login, wake, an agent restart), applewtf pulses the entry true → false. While the
-screen is locked it leaves the entry at true, so unlocking only needs a single write back to
-false.
+entry. MenuBarAgent creates the icon as allowed no matter what the list says, and removes it
+only when the entry *changes* to false. So while the icon can't exist (screen locked, or one of
+the two agents restarting), applewtf leaves the entry at true. When the icon could come back
+(unlock, wake, a new Live Activity, an agent relaunch), applewtf watches MenuBarAgent's count
+of visible menu bar items (`MenuBarAnalytics.lastReportedTrailingItemCount`) for a second or
+two. As soon as the count goes up, it writes false once, and the icon disappears ~25–35 ms
+after it was drawn. If the icon might already be on screen (at startup, for example), it
+pulses the entry true → false over 60 ms.
 
 **Energy use.** The agent is event-driven and spends almost all its time asleep. App Nap stays
-on, apart from a sub-second opt-out around each write. It doesn't poll and doesn't watch any
-files. The preference files involved are rewritten every few seconds, so watching them would
-wake the agent constantly. It wakes for:
+on, except during the short watches above: for 1.5–5 seconds after an unlock, wake or new
+Live Activity, it reads the item count every 10 ms. Otherwise it doesn't poll and doesn't watch
+any files. The preference files involved are rewritten every few seconds, so watching them
+would wake the agent constantly. It wakes for:
 
 - screen lock and unlock, wake, and returning from fast user switching,
 - app launches, `com.apple.coregraphics.eventTapAdded` and

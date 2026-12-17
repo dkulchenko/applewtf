@@ -125,7 +125,6 @@ func uninstallCommand(keepChanges: Bool) -> Int32 {
         }
         if Changes.changedMenuBar {
             if cc, MenuBarAllowlist.setAllowed(true, for: Paths.axVisualSupportAgent) {
-                MenuBarAllowlist.setStatusItemVisible(nil, for: Paths.axVisualSupportAgent)
                 print("Allowed AXVisualSupportAgent's menu bar icon again.")
             } else {
                 print("Couldn't restore the menu bar allowlist (no Control Center grant).")

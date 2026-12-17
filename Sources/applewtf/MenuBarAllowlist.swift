@@ -67,14 +67,4 @@ enum MenuBarAllowlist {
         CFPreferencesSetValue(key, data as CFData, domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
         return CFPreferencesSynchronize(domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
     }
-
-    /// AppKit's own saved visibility for an app's first status item (stored in that app's
-    /// per-host preferences). Setting it to false for AXVisualSupportAgent keeps its icon hidden
-    /// when the agent re-creates it; `nil` removes the override.
-    static func setStatusItemVisible(_ visible: Bool?, for bundleID: String) {
-        let pref = "NSStatusItem VisibleCC Item-0" as CFString
-        let value: CFPropertyList? = visible.map { $0 ? kCFBooleanTrue : kCFBooleanFalse }
-        CFPreferencesSetValue(pref, value, bundleID as CFString, kCFPreferencesCurrentUser, kCFPreferencesCurrentHost)
-        CFPreferencesSynchronize(bundleID as CFString, kCFPreferencesCurrentUser, kCFPreferencesCurrentHost)
-    }
 }
